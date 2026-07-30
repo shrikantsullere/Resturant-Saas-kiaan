@@ -1,14 +1,34 @@
-const { Xendit } = require('xendit-node');
-
-if (!process.env.XENDIT_SECRET_KEY) {
-  console.warn('WARNING: XENDIT_SECRET_KEY is missing in environment variables');
-}
-
-const xenditClient = new Xendit({
-  secretKey: process.env.XENDIT_SECRET_KEY || 'dummy_key',
-});
+// Dummy Xendit Configuration to prevent errors when Xendit code is triggered without credentials
+const xenditClient = {
+  Invoice: {
+    createInvoice: async ({ data }) => {
+      console.log('Dummy Xendit Invoice created:', data);
+      return {
+        id: 'dummy_invoice_' + Math.floor(Math.random() * 1000000),
+        status: 'PENDING',
+        invoiceUrl: 'javascript:alert("Xendit payments are disabled. Please use cash.")'
+      };
+    }
+  },
+  PaymentRequest: {
+    createPaymentRequest: async ({ data }) => {
+      console.log('Dummy Xendit QR created:', data);
+      return {
+        id: 'dummy_qr_' + Math.floor(Math.random() * 1000000),
+        status: 'ACTIVE',
+        paymentMethod: {
+          qrCode: {
+            channelProperties: {
+              qrString: 'dummy_qr_string_data_disabled'
+            }
+          }
+        }
+      };
+    }
+  }
+};
 
 module.exports = {
   xenditClient,
-  webhookToken: process.env.XENDIT_WEBHOOK_TOKEN
+  webhookToken: 'dummy_webhook_token'
 };
